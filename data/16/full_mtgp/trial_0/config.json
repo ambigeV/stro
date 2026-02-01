@@ -1,0 +1,17 @@
+{
+  "problem_id": 16,
+  "problem_names": [
+    "re21_t1",
+    "re21_t2",
+    "re21_t3"
+  ],
+  "method": "full_mtgp",
+  "trial": 0,
+  "sample_size": 5,
+  "max_iters": 10,
+  "per_task_budget": 15,
+  "synchronous": true,
+  "n_tasks": 3,
+  "n_dim": 4,
+  "n_obj": 2
+}
