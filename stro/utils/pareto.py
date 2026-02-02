@@ -122,3 +122,30 @@ def extract_pareto_solutions_with_front_topping(
     idx = torch.cat(idx_list, dim=0)
     x_used = X[idx].cpu().numpy().astype(np.float64)
     return x_used
+
+
+def extract_pareto_solutions_whole_fronts_min_size(
+    X: torch.Tensor,
+    Y: torch.Tensor,
+    min_size: int = 12,
+) -> np.ndarray | None:
+    """
+    Non-dominated sort; add whole fronts to the solution set (one front at a time)
+    until the set has size >= min_size. Never adds a partial front.
+    X: (n, d), Y: (n, m). Returns (n_used, d) numpy float or None if no points.
+    """
+    if X.shape[0] == 0:
+        return None
+    fronts = non_dominated_fronts(Y)
+    if not fronts:
+        return None
+    idx_list: list[torch.Tensor] = []
+    n_collected = 0
+    for front in fronts:
+        idx_list.append(front)
+        n_collected += front.shape[0]
+        if n_collected >= min_size:
+            break
+    idx = torch.cat(idx_list, dim=0)
+    x_used = X[idx].cpu().numpy().astype(np.float64)
+    return x_used
