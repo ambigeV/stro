@@ -6,8 +6,10 @@ from stro.utils.pareto import (
     extract_pareto_weights_and_solutions,
     extract_pareto_solutions_with_front_topping,
 )
+from stro.utils.metrics import igd_plus
 
 __all__ = [
+    "igd_plus",
     "chebyshev_scalarize",
     "sample_weight",
     "non_dominated_indices",
