@@ -29,7 +29,7 @@ class hyper(Problem):
         problem_two_inner_id: int = 0,
         if_fidelity: bool = False,
         fidelity: float | None = None,
-        if_gbtree: bool = True,
+        if_gbtree: bool = False,
     ):
         local_config.init_config()
         local_config.set_data_path(_YAHPO_DATA_DIR)

@@ -1,0 +1,25 @@
+# Tested combination (Python 3.10). Install with:
+#   pip install -r requirements.txt
+#
+# The HPO problems (problem_id 10-15) go through yahpo_gym. They were verified
+# with ConfigSpace 0.6.1 and NumPy 1.26; other versions are reported to fail
+# when loading these problems.
+
+# Core
+torch==2.7.1
+gpytorch==1.11
+linear-operator==0.5.1
+numpy==1.26.4
+scipy==1.12.0
+
+# Non-dominated sorting (stro/utils/pareto.py) - needed by every method
+pymoo==0.6.0.1
+
+# HPO benchmark problems (stro/problems/hyper.py)
+yahpo-gym==1.0.1
+ConfigSpace==0.6.1
+onnxruntime==1.15.1
+pandas==1.5.3
+
+# Plots (tests/test_pareto_y_plot.py)
+matplotlib==3.6.2

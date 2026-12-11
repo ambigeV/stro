@@ -58,10 +58,16 @@ Results under `data/{problem_id}/{method_name}/trial_{trial}/`: `config.json`, `
 
 ## Dependencies
 
-- PyTorch  
-- GPyTorch  
-- SciPy (e.g. QMC for LHS)  
-- NumPy  
+Tested with Python 3.10. Install the pinned versions with:
+
+```bash
+pip install -r requirements.txt
+```
+
+- PyTorch, GPyTorch, linear-operator  
+- SciPy (e.g. QMC for LHS), NumPy 1.x  
+- pymoo (non-dominated sorting; needed by every method)  
+- yahpo-gym, ConfigSpace 0.6.x, onnxruntime (HPO problems 10–15)  
 
 ## License
 

@@ -6,6 +6,7 @@ import gpytorch
 from torch.optim import lr_scheduler
 from gpytorch.constraints import Interval
 from gpytorch.kernels.kernel import Kernel
+from linear_operator.operators import InterpolatedLinearOperator
 
 
 class HadamardGPModel(gpytorch.models.ExactGP):
@@ -126,15 +127,12 @@ class TransferKernel(Kernel):
     def forward(self, i1: torch.Tensor, i2: torch.Tensor, **params) -> torch.Tensor:
         covar_matrix = self._eval_covar_matrix()
         i1, i2 = i1.long(), i2.long()
-        idx1 = i1.squeeze(-1) if i1.dim() > 1 else i1
-        idx2 = i2.squeeze(-1) if i2.dim() > 1 else i2
-        rows = covar_matrix[idx1]
-        out = rows[..., idx2]
-        try:
-            from gpytorch.lazy import NonLazyTensor
-            return NonLazyTensor(out)
-        except ImportError:
-            return out
+        batch_shape = torch.broadcast_shapes(i1.shape[:-2], i2.shape[:-2], self.batch_shape)
+        return InterpolatedLinearOperator(
+            base_linear_op=covar_matrix,
+            left_interp_indices=i1.expand(batch_shape + i1.shape[-2:]),
+            right_interp_indices=i2.expand(batch_shape + i2.shape[-2:]),
+        )
 
 
 class TransferGPModel(gpytorch.models.ExactGP):
@@ -184,9 +182,10 @@ def _train_transfer_gp(
         if hasattr(init_from_target_gp, "likelihood") and hasattr(
             init_from_target_gp.likelihood.noise_covar, "raw_noise"
         ):
-            model.likelihood.noise_covar.raw_noise = (
-                init_from_target_gp.likelihood.noise_covar.raw_noise.detach().clone()
-            )
+            with torch.no_grad():
+                model.likelihood.noise_covar.raw_noise.copy_(
+                    init_from_target_gp.likelihood.noise_covar.raw_noise.detach()
+                )
         model.mean_module.constant.requires_grad = False
         model.likelihood.noise_covar.raw_noise.requires_grad = False
         if hasattr(model.covar_module, "raw_lengthscale"):

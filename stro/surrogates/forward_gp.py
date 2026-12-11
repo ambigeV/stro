@@ -126,9 +126,13 @@ class SingleTaskForwardGP:
     def score(self, task_id: int, Xcand: torch.Tensor) -> torch.Tensor:
         """Score at Xcand for task_id (LCB or mean); shape (N,) — lower is better."""
         Xcand = Xcand.to(self.device)
+        model = self._model_list[task_id]
+        likelihood = self._likelihood_list[task_id]
+        model.eval()
+        likelihood.eval()
         return _score_candidates(
-            self._model_list[task_id],
-            self._likelihood_list[task_id],
+            model,
+            likelihood,
             Xcand,
             beta=self.lcb_beta,
             use_lcb=self.use_lcb,
